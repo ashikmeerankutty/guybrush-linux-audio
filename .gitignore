@@ -1,0 +1,13 @@
+# scratch / downloaded artefacts (never commit firmware blobs)
+*.bin
+*.zip
+*.ri
+*.ldc
+*.ko
+*.o
+*.mod
+*.mod.c
+*.symvers
+*.order
+.tmp_versions/
+extracted/

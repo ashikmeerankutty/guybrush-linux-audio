@@ -1,0 +1,28 @@
+--- a/sound/soc/codecs/max98357a.c	2026-08-03 22:56:04.805521180 +0530
++++ b/sound/soc/codecs/max98357a.c	2026-08-03 22:56:04.822720769 +0530
+@@ -64,10 +64,23 @@
+ 	struct max98357a_priv *max98357a =
+ 		snd_soc_component_get_drvdata(component);
+ 
+-	if (event & SND_SOC_DAPM_POST_PMU)
++	if (event & SND_SOC_DAPM_POST_PMU) {
+ 		max98357a->sdmode_switch = 1;
+-	else if (event & SND_SOC_DAPM_POST_PMD)
++		/*
++		 * On AMD Renoir the amplifier backend DAI shares the SP DAI
++		 * with the headset codec, so it never receives TRIGGER_START
++		 * and daiops_trigger never asserts SD_MODE. Drive the pin from
++		 * the DAPM power event instead.
++		 */
++		if (max98357a->sdmode) {
++			mdelay(max98357a->sdmode_delay);
++			gpiod_set_value(max98357a->sdmode, 1);
++		}
++	} else if (event & SND_SOC_DAPM_POST_PMD) {
+ 		max98357a->sdmode_switch = 0;
++		if (max98357a->sdmode)
++			gpiod_set_value(max98357a->sdmode, 0);
++	}
+ 
+ 	return 0;
+ }
